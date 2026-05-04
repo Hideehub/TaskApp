@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Task Manager</title>
+
+<link rel="stylesheet" href="/static/bootstrap/css/bootstrap.min.css">
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .task-card {
+        transition: 0.2s ease;
+    }
+
+    .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .badge {
+        font-size: 11px;
+        padding: 5px 8px;
+    }
+
+    .top-bar {
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+</style>
+</head>
+
+<body>
+    <nav class="navbar navbar-light bg-white shadow-sm mb-4">
+    <div class="container" style="max-width: 750px;">
+        <span class="navbar-brand fw-bold">Task Manager</span>
+
+        <div class="d-flex gap-2">
+            <a href="/logout" class="btn btn-sm btn-outline-danger">Logout</a>
+        </div>
+    </div>
+    </nav>
+
+<div class="container py-5" style="max-width: 750px;">
+
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Task Manager</h2>
+        <p class="text-muted">Stay organized. Stay productive.</p>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar shadow-sm mb-4">
+
+        <!-- Search -->
+        <form method="GET" class="mb-3">
+            <input type="text" name="search" class="form-control" placeholder="Search tasks...">
+        </form>
+
+        <!-- Filters -->
+        <div class="d-flex justify-content-center gap-2">
+            <a href="/" class="btn btn-sm btn-dark">All</a>
+            <a href="/?filter=pending" class="btn btn-sm btn-outline-warning">Pending</a>
+            <a href="/?filter=done" class="btn btn-sm btn-outline-success">Done</a>
+        </div>
+    </div>
+
+    <!-- Add Task -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form action="/add" method="POST" class="row g-2">
+
+                <div class="col-12">
+                    <input name="task" class="form-control" placeholder="Task name..." required>
+                </div>
+
+                <div class="col-12">
+                    <input name="description" class="form-control" placeholder="Description (optional)">
+                </div>
+
+                <div class="col-8">
+                    <input type="date" name="due_date" class="form-control">
+                </div>
+
+                <div class="col-4 d-grid">
+                    <button class="btn btn-primary">Add</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Tasks -->
+    {% for task in tasks %}
+    <div class="card task-card shadow-sm mb-3">
+        <div class="card-body d-flex justify-content-between align-items-center">
+
+            <div>
+                <h6 class="mb-1 {% if task.done %}text-decoration-line-through text-muted{% endif %}">
+                    {{ task.name }}
+                </h6>
+
+                {% if task.description %}
+                <small class="text-muted d-block">{{ task.description }}</small>
+                {% endif %}
+
+                {% if task.due_date %}
+                <small class="text-danger">
+                    Due: {{ task.due_date.strftime('%b %d, %Y') }}
+                </small>
+                {% endif %}
+
+                <div class="mt-1">
+                    {% if task.done %}
+                        <span class="badge bg-success">Completed</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <form action="/toggle/{{ task.id }}" method="POST">
+                    <button class="btn btn-sm {% if task.done %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                        ✓
+                    </button>
+                </form>
+
+                <a href="/edit/{{ task.id }}" class="btn btn-sm btn-outline-primary">
+                    ✏️
+                </a>
+
+                <form action="/delete/{{ task.id }}" method="POST">
+                    <button class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Delete this task?')">
+                        🗑
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not tasks %}
+    <div class="text-center text-muted mt-5">
+        No tasks yet. Add your first one.
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
